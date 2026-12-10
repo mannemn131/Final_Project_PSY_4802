@@ -1,0 +1,88 @@
+---
+title: "post-WideData Code"
+author: "Nikitha Mannem"
+date: "2026-12-09"
+output: html_document
+---
+
+```{r}
+#Q2 is done
+
+rowMeans(dplyr_col_modify(SimWideData, PRE_TRIGGERHAPPY, PRE_TIMETHINKING, PRE_TOOQUICK))
+shapingWide <- SimWideData
+shapingWide$PRE_SIM_MEANS <- rowMeans(dplyr::select(SimWideData, PRE_TOOQUICK, PRE_TRIGGERHAPPY, PRE_TIMETHINKING), na.rm = TRUE)
+shapingWide$POST_SIM_MEANS <- rowMeans(dplyr::select(SimWideData, POST_TOOQUICK, POST_TRIGGERHAPPY, POST_TIMETHINKING), na.rm = TRUE)
+
+shapingWide$SIM_MEAN_CHANGE <- shapingWide$POST_SIM_MEANS - shapingWide$PRE_SIM_MEANS
+
+t.test(shapingWide$PRE_SIM_MEANS, shapingWide$POST_SIM_MEANS, paired = TRUE)
+t.test(shapingWide$POST_SIM_MEANS, shapingWide$PRE_SIM_MEANS, paired = TRUE)
+```
+
+```{r}
+#Q1
+
+SimWideData$LETHAL <- LE_only$N_FORCE_BY_YOU
+
+LEshaping <- LE_only[58]
+LEshaping$ID <- LE_only$ID
+LEshaping$SEVERITY <- shapeAGAIN$SEVERITY
+  
+shapeAGAIN<- LEshaping |> mutate(SEVERITY = case_when(N_FORCE_BY_YOU==1 ~ "lethal", N_FORCE_BY_YOU >=2 ~ "non-lethal"))
+
+shapeAGAIN$aggression <- LE_only$MPQ_AGGRESSION
+shapeAGAIN$alienation <- LE_only$MPQ_ALIENATION
+shapeAGAIN$closeness <- LE_only$MPQ_SOCIAL_CLOSENESS
+
+
+KMS <- reshape(shapeAGAIN, idvar = c("ID", "SEVERITY", "aggression", "alienation", "closeness"), timevar = "N_FORCE_BY_YOU", direction = "wide")
+KMS$numeric_severity <-ifelse(KMS$SEVERITY=="non-lethal", 0,
+       ifelse(KMS$SEVERITY == "lethal", 1, NA))
+
+
+glm(numeric_severity ~ aggression, data = KMS) -> glmLF
+summary(glmLF)
+plot(glmLF)
+glm(numeric_severity ~ alienation, data = KMS) -> glmLF_alien
+mean(KMS$aggression)
+
+as.numeric(KMS$numeric_severity)
+as.numeric(KMS$aggression)
+
+glm(numeric_severity ~ aggression, family = "binomial", data = KMS) -> Factorx2test
+plot(Factorx2test)
+predict(Factorx2test, data = KMS, type = "response") -> KMS$probFactors
+ifelse(KMS$probFactors > 0.5, 1, 0) -> KMS$perdictive
+
+plot(KMS$perdictive)
+
+plot(probFactors)
+summary(probFactors)
+
+factortest
+
+lm(numeric_severity ~ aggression, data = KMS) -> Ftest2
+
+plot(Ftest2)
+biglmAGG
+plot(biglmAGG)
+glm(aggression ~ numeric_severity, data = KMS) -> testing
+summary(testing)
+plot(testing)
+ggplot(KMS, aes(aggression))+geom_histogram(bins = 5)
+
+#LE_only_WIDE <- LE_only
+#LE_only_WIDE$
+#LE_only_WIDE <- pivot_wider(LE_only, id_cols = c("ID", "MPQ_AGGRESSION", "MPQ_ALIENATION"), values_from = "SAMPLE", names_from = "N_FORCE_BY_YOU")
+#LE_only_WIDE <- reshape(LE_only, idvar=c("N_FORCE_BY_YOU", "MPQ_AGGRESSION", "MPQ_ALIENATION"), timevar = "ID", direction="wide")
+
+
+plot(glm(aggression ~ alienation, data = KMS))
+
+ggplot(KMS, aes(aggression, numeric_severity))+geom_point()+geom_smooth(method = "lm", se = FALSE)
+
+ggplot(KMS, aes(alienation, numeric_severity))+geom_point()+geom_smooth(method = "lm", se = FALSE)
+ggplot(KMS, aes(numeric_severity, alienation))+geom_point()+geom_smooth(method = "lm", se = FALSE)
+```
+```
+
