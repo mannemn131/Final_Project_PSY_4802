@@ -77,12 +77,157 @@ ggplot(KMS, aes(aggression))+geom_histogram(bins = 5)
 #LE_only_WIDE <- reshape(LE_only, idvar=c("N_FORCE_BY_YOU", "MPQ_AGGRESSION", "MPQ_ALIENATION"), timevar = "ID", direction="wide")
 
 
+LE_only_WIDE <- pivot_wider(LE_only, id_cols = c("ID", "MPQ_AGGRESSION", "MPQ_ALIENATION", "SN_SIZE", "SN_NETWORK_DENSITY"), values_from = "MAX_TACTIC_USED", names_from = "SCENARIO")
+
 plot(glm(aggression ~ alienation, data = KMS))
 
 ggplot(KMS, aes(aggression, numeric_severity))+geom_point()+geom_smooth(method = "lm", se = FALSE)
 
 ggplot(KMS, aes(alienation, numeric_severity))+geom_point()+geom_smooth(method = "lm", se = FALSE)
 ggplot(KMS, aes(numeric_severity, alienation))+geom_point()+geom_smooth(method = "lm", se = FALSE)
+
+#not good predictors of use of force; replicates the study's findings
 ```
+
+```{r}
+#Q3
+#wouldn't we expect to see that these persoanlity traits are still not good predictors of level of force used in order to replicate the study's findings?
+
+highestforce <- SimWideData[11:13]
+
+glm(LOW_THREAT ~ MPQ_AGGRESSION, data = SimWideData) -> aggLowpredictor
+plot(aggLowpredictor)
+glm(MEDIUM_THREAT~ MPQ_AGGRESSION, data = SimWideData) -> affMedpredictor
+affMedpredictor -> aggMedpredictor
+rm(affMedpredictor)
+plot(aggMedpredictor)
+glm(HIGH_THREAT ~ MPQ_AGGRESSION, data = SimWideData) -> aggHighpredictor
+plot(aggHighpredictor)
+ggplot(SimWideData, aes(MPQ_AGGRESSION, LOW_THREAT))+geom_point()+
+  geom_smooth(method = "lm", se = FALSE)
+ggplot(SimWideData, aes(MPQ_AGGRESSION, MEDIUM_THREAT))+geom_point()+
+  geom_smooth(method = "lm", se = FALSE)
+ggplot(SimWideData, aes(HIGH_THREAT, MPQ_AGGRESSION))+geom_point()+
+  geom_smooth(method = "lm", se = FALSE)
+#maybe not predictive, but there does seem to be some sort of relationship
+cor(x = SimWideData$HIGH_THREAT, y =  SimWideData$MPQ_AGGRESSION, method = "pearson") #0.13
+```
+
+```{r}
+glm(LOW_THREAT ~ MPQ_ALIENATION, data = SimWideData) -> alienLowpredictor
+plot(alienLowpredictor)
+ggplot(SimWideData, aes(MPQ_ALIENATION, LOW_THREAT))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)
+glm(MEDIUM_THREAT ~ MPQ_ALIENATION, data = SimWideData) -> alienMedpredictor
+plot(alienMedpredictor)
+ggplot(SimWideData, aes(MPQ_ALIENATION, MEDIUM_THREAT))+geom_point()+
+  geom_smooth(method = "lm", se = FALSE)
+glm(HIGH_THREAT ~ MPQ_ALIENATION, data = SimWideData) -> alienHighpredictor
+plot(alienHighpredictor)
+ggplot(SimWideData, aes(MPQ_ALIENATION, HIGH_THREAT))+geom_point()+
+  geom_smooth(method = "lm", se = FALSE)
+```
+
+# more plotting for Q3
+```{r}
+ggplot(SimWideData, aes(MPQ_ALIENATION, LOW_THREAT))+geom_point()+
+  geom_smooth(method = "glm", se = TRUE)
+
+ggplot(Project_Data, aes(MPQ_ALIENATION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+ggplot(LE_only, aes(MPQ_ALIENATION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+ggplot(C_only, aes(MPQ_ALIENATION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+
+
+ggplot(Project_Data, aes(MPQ_AGGRESSION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+ggplot(LE_only, aes(MPQ_AGGRESSION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+ggplot(C_only, aes(MPQ_AGGRESSION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+```
+
+```{r}
+SimWideData |> subset(SAMPLE==1) -> LESimWide
+SimWideData |> subset(SAMPLE==0) -> CSimWide
+
+lm(MAX_TACTIC_USED~MPQ_ALIENATION, data = LE_only)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+ #     2.046314        0.005837 
+lm(LOW_THREAT~MPQ_ALIENATION, data = LESimWide)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#      1.666863       -0.003519  
+lm(MEDIUM_THREAT~MPQ_ALIENATION, data = LESimWide)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#     2.4063956      -0.0003041
+lm(HIGH_THREAT~MPQ_ALIENATION, data = LESimWide)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#      2.06568         0.02133 
+
+
+lm(MAX_TACTIC_USED~MPQ_ALIENATION, data = C_only)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#      1.505665       -0.001462  
+lm(LOW_THREAT~MPQ_ALIENATION, data = CSimWide)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#       0.72706         0.00889  
+lm(MEDIUM_THREAT~MPQ_ALIENATION, data = CSimWide)
+#oefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#       3.15179        -0.01276 
+lm(HIGH_THREAT~MPQ_ALIENATION, data = CSimWide)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#      0.638145       -0.000515 
+
+plot(lm(MEDIUM_THREAT~MPQ_ALIENATION, data = CSimWide))
+ggplot(CSimWide, aes(MPQ_ALIENATION, MEDIUM_THREAT))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)
+```
+
+# social network comparisons
+```{r}
+ggplot(LE_only, aes(SN_NETWORK_DENSITY, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+ggplot(LE_only, aes(SN_SIZE, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+
+lm(`3`~SN_SIZE, data = LE_only_WIDE)
+#Coefficients:
+#(Intercept)      SN_SIZE  
+#    2.69456      0.07505  
+
+ggplot(LE_only, aes(SN_SIZE, SCENARIO))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ MAX_TACTIC_USED)
+ggplot(C_only, aes(MPQ_AGGRESSION, SCENARIO))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ MAX_TACTIC_USED)
+ggplot(LE_only, aes(MPQ_AGGRESSION, SCENARIO))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ MAX_TACTIC_USED)
+
+
+aov(MAX_TACTIC_USED ~ SAMPLE==0 + SAMPLE==1, data = Project_Data)
+
+aov(MAX_TACTIC_USED ~ MPQ_AGGRESSION * SCENARIO, data = LE_only) -> aovLE
+aov(MAX_TACTIC_USED ~ MPQ_AGGRESSION * SCENARIO, data = C_only) -> aovC
+
+aov(MAX_TACTIC_USED ~ MPQ_AGGRESSION + SCENARIO, data = LE_only)
+
+t.test(aovC, aovLE)
 ```
 
