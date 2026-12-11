@@ -1,26 +1,19 @@
 ---
 title: "project work"
-author: "Nikitha Mannem"
+author: "Nora Doyle"
 date: "2026-10-06"
 output: html_document
 editor_options: 
   chunk_output_type: console
 ---
 
-```{r}
-Project_Data <- read_sav("\"Improving Officer Decision-Making...\"/PSY 4802 project data/4802_Project_Data.sav")
-```
 
-*can look at sing-slope analysis to see if there is actually a significant relationship is occurring between variables (also interaction calculations between variables)*
+*RQ 1 = How do scores of alienation and aggression predict whether or not an officer has used lethal force? (has vs. hasn’t, dichotomized) 
 
+*Rq 2 = How do police training simulations result in changes in negative perceptions of police use-of-force decision-making? 
 
+*Rq 3 = Can scores of aggression/alienation predict the highest level of force used during the police training simulation for police officers and civilians, AND is there a significant difference between officers’ and civilians’ highest level of force?
 
-*RQ 1 = relationship between aggression scores and being in the military (then that subset to force used against others)*
-#police officer questioned
-
-*Rq 2 = interaction between race and gender and experiencing police misconduct*
-#Q 66 is for civilians (experiencing police misconduct)
-#re-code to "dummy variables" of negative and positive personal ideas of police officers -> predictor 
 
 
 ```{r echo = FALSE}
@@ -42,9 +35,9 @@ library(viridis)
 ```
 I have one hidden code chunk for just loading packages
 
-#Initial coding
+# subsets including data specific to law enforcement and civilians, and means for personality scores and 
 ```{r}
-# want a subset(Project_Data$YEARS_ALL_DEPTS, Project_Data$YEARS_CURRENT_DEPT, Project_Data$YEARS_MILITARY, Project_Data$N_FORCE_TO_YOU, Project_Data$N_FORCE_BY_YOU, Project_Data$N_COMPLAINT, Project_Data$N_SANCTIONED, Project_Data$N_RECOGNIZED, Project_Data$MPQ_AGGRESSION, Project_Data$MPQ_ALIENATION)
+# initial coding 
 
 LE_only <- ForceDat |> subset(N_FORCE_BY_YOU>= 0)
 C_only <- Project_Data |> subset(PRE_HIT>= 0)
@@ -57,15 +50,9 @@ LEM_agg <- mean(LE_only$MPQ_AGGRESSION) #46.1562
 
 CM_alien <- mean(C_only$MPQ_ALIENATION) #51.44934
 CM_agg <- mean(C_only$MPQ_AGGRESSION) #46.229657
-
-CM_pre_hit <- mean(C_only$PRE_HIT)
-CM_pre_trigger <- mean(C_only$PRE_TRIGGERHAPPY)
-CM_pre_quick <- mean(C_only$PRE_TOOQUICK)
-CM_pre_think <- mean(C_only$PRE_TIMETHINKING)
-CM_post_trigger <- mean((C_only$POST_TRIGGERHAPPY))
 ```
 
-##Q1
+## Q1
 ```{r}
 Q1_model_lethal <- lm(N_FORCE_BY_YOU ~ MPQ_AGGRESSION, data = LE_lethal)
 summary(Q1_model_lethal) #p-value: 0.7825
@@ -74,158 +61,96 @@ summary(Q1_model_lethal2) #p-value: 0.04731
 ```
 If our alpha value is 0.05 then alienation has a significant relationship with lethal use, but not aggression as a predictor.
 
-##Q2
+Answering Q1:
+
+Officer only data 
 ```{r}
-mean(C_only$PRE_TRIGGERHAPPY)
-mean(C_only$PRE_TIMETHINKING)
-mean(C_only$PRE_TOOQUICK)
-1.631068+2.543689+2.446602
-6.621359/3
-2.20712
-mean(c(C_only$PRE_TRIGGERHAPPY, C_only$PRE_TIMETHINKING, C_only$PRE_TOOQUICK)) -> CM_neg_pre
+OfficerDat <- ForceDat |>
+  filter(as.numeric(SAMPLE) == 1) |>
+  dplyr::select(ID, MPQ_AGGRESSION,
+                MPQ_ALIENATION, N_FORCE_BY_YOU)
+```
 
-mean(C_only$POST_TRIGGERHAPPY)
-mean(C_only$POST_TIMETHINKING)
-mean(C_only$POST_TOOQUICK)
-1.524272+2.145631+1.902913
-5.572816/3
-1.857605 -> CM_neg_post
+Force dummy coded
+```{r}
+nrow(OfficerDat)
+n_distinct(OfficerDat$ID)
 
-CM_neg_post - CM_neg_pre
-#this is not a numerical value for how much the answers changed, it's an average of the answers themselves (the average amount of points that decreased for opinion questions was -0.345; we don't know how much the change actually is so we can't predict it with another thing)
+OfficerDat <- OfficerDat |>
+  distinct(ID, .keep_all = TRUE)
 
-change_of_opinion <- -0.349515
+# getting rid of duplicates from 3 different simulations 
+nrow(OfficerDat)
+n_distinct(OfficerDat$ID)
 
-summary(lm(change_of_opinion ~ CM_agg, data = C_only))
-lm(change_of_opinion ~ CM_agg)
-
-lm(CM_agg ~ change_of_opinion)
-
-lm(MPQ_AGGRESSION ~ change_of_opinion, data = C_only)
-lm(change_of_opinion ~ MPQ_AGGRESSION, data = C_only)
-
-lm()
+# checking to make sure values are as expected 
+table(haven::as_factor(OfficerDat$N_FORCE_BY_YOU),
+      useNA = "ifany")
 ```
 
 ```{r}
-C_only -> C_shaping
-
-C_shaping$NEGATIVE_OPINOIN <- NULL
-# Source - https://stackoverflow.com/a/9277434
-# Posted by Ari B. Friedman
-# Retrieved 2026-12-04, License - CC BY-SA 3.0
-
-which(colnames(C_shaping)=="PRE_TRIGGERHAPPY") #93
-which(colnames(C_shaping)==c("PRE_TOOQUICK", "PRE_TIMETHINKING")) # 91, 92
-
-C_shaping |> subset(c(PRE_TRIGGERHAPPY, PRE_TOOQUICK, PRE_TIMETHINKING)>=1)
-subset(C_shaping)[91:93] -> C_shaping
-C_shaping$PRE_OPINION <- NULL
-
-C_shaping <- C_only |> select(PRE_TOOQUICK, PRE_TIMETHINKING, PRE_TRIGGERHAPPY) |> group_by(SAMPLE) |> mutate(PRE_OPINION)
-
-# Source - https://stackoverflow.com/a/77230606
-# Posted by Seth, modified by community. See post 'Timeline' for change history
-# Retrieved 2026-12-04, License - CC BY-SA 4.0
-
-
-C_shaping2 <- C_only
-C_shaping2$PRE_NEGATIVEOPINION <- NULL
-C_shaping2 |> unite(col = "PRE_NEGATIVEOPINION", c("PRE_TRIGGERHAPPY", "PRE_TOOQUICK", "PRE_TIMETHINKING"))
-colnames(C_shaping2)
-
-C_shaping$SAMPLE <- C_only$SAMPLE
-C_shaping$MPQ_AGGRESSION <- C_only$MPQ_AGGRESSION
-C_shaping$MPQ_ALIENATION <- C_only$MPQ_ALIENATION
+OfficerDat$LethalForce<- ifelse(as.numeric(OfficerDat$N_FORCE_BY_YOU)== 1, 0, 1)
+table(OfficerDat$LethalForce, useNA = "ifany")
 ```
 
+# running the logistic regression 
 ```{r}
-C_PRESIM_LONG <- pivot_longer(C_shaping, cols = colnames(C_shaping)[1:3], names_to = "PRE_NEGATIVEOPINION_TYPE", values_to = "PRE_NEGATIVEOPINION_SCORES")
-lm(PRE_NEGATIVEOPINION_SCORES ~ MPQ_AGGRESSION, data = C_PRESIM_LONG) -> lmQ2_agg
-lm(PRE_NEGATIVEOPINION_SCORES ~ MPQ_ALIENATION, data = C_PRESIM_LONG) -> lmQ2_alien
+ForceGLM <- glm(LethalForce ~ MPQ_AGGRESSION + MPQ_ALIENATION, data = OfficerDat, family = binomial)
 
-summary(lmQ2_agg)
-summary(lmQ2_alien)
-plot(lmQ2_agg)
-plot(lmQ2_alien)
+summary(ForceGLM)
 
-C_shaping$POST_NEGATIVEOPINION_SCORES <- C_only[128:130]
-C_POSTSIM_LONG <- pivot_longer(C_only, cols = colnames(C_only)[128:130], names_to = "POST_NEGATIVEOPINION_TYPE", values_to = "POST_NEGATIVEOPINION_SCORES")
-lm(POST_NEGATIVEOPINION_SCORES ~ MPQ_AGGRESSION, data = C_POSTSIM_LONG) -> lmQ2_agg_post
-lm(POST_NEGATIVEOPINION_SCORES ~ MPQ_ALIENATION, data = C_POSTSIM_LONG) -> lmQ2_alien_post
+# attempting a graphic 
+plot(ForceGLM)
 
-plot(lmQ2_agg_post)
-plot(lmQ2_alien_post)
+ggplot(OfficerDat, aes(x = MPQ_AGGRESSION, y = LethalForce))+ geom_point(alpha = 0.5) + geom_smooth(method = "glm", method.args = list(family = "binomial"), se = TRUE)
+
+ggplot(OfficerDat, aes(x = MPQ_ALIENATION, y = LethalForce))+ geom_point(alpha = 0.5) + geom_smooth(method = "glm", method.args = list(family = "binomial"), se = TRUE)
 ```
-
-```{r}
-t.test(C_PRESIM_LONG$PRE_NEGATIVEOPINION_SCORES, C_POSTSIM_LONG$POST_NEGATIVEOPINION_SCORES, paired = TRUE) -> 
-```
+Aggression and alienation scores are not good predictors of whether or not an officer has or hasn't used lethal force during an arrest interaction. 
 
 
-##Q3
-```{r}
-#highest (max) force is a firearm which is coded to be 4
-#no tactic = 0
-#verbal deescalation = 1
-#pepper spray = 2
-#taser = 3
-#firearm = 4
-
-lm(MPQ_AGGRESSION ~ MAX_TACTIC_USED, data = Project_Data) -> Q3_agg
-lm(MPQ_ALIENATION ~ MAX_TACTIC_USED, data = Project_Data) -> Q3_alien
-summary(Q3_agg) #p-value is 0.164
-summary(Q3_alien) #p-value is 0.7682
-#ok well
-lm(MPQ_AGGRESSION ~ MAX_TACTIC_USED, data = LE_only) -> Q3_LEagg
-lm(MPQ_ALIENATION ~ MAX_TACTIC_USED, data = LE_only) -> Q3_LEalien
-summary(Q3_LEagg) #p-value is 0.2772
-summary(Q3_LEalien) #p-value is 0.6081
-#I think maybe I'm just doing something wrong
-lm(MPQ_AGGRESSION ~ MAX_TACTIC_USED, data = C_only) -> Q3_Cagg
-lm(MPQ_ALIENATION ~ MAX_TACTIC_USED, data = C_only) -> Q3_Calien
-summary(Q3_Cagg) #p-value is 0.3135
-summary(Q3_Calien) #p-value is 0.874
-```
-
-*still need to run proper tests (correlational and potentially a two-sample t-test) with actual analysis based on outcomes ~ need to rewrite some things*
-
-```{r}
-mean(C_PRESIM_LONG$PRE_NEGATIVEOPINION_SCORES)
-```
-
-
-
+## Q2
 ```{r}
 
 SimWideData <- pivot_wider(ForceDat, id_cols = c("ID", "SAMPLE", "MPQ_AGGRESSION", "MPQ_ALIENATION", "PRE_TOOQUICK", "PRE_TIMETHINKING", "PRE_TRIGGERHAPPY", "POST_TOOQUICK", "POST_TIMETHINKING", "POST_TRIGGERHAPPY"), names_from = "SCENARIO", values_from = "MAX_TACTIC_USED")
-
+# changed the data from long to wide to give each participant their own row, and to split the three scenarios into their own columns 
 
 colnames(SimWideData)[colnames(SimWideData)=="1"] <- "LOW_THREAT"
 colnames(SimWideData)[colnames(SimWideData)=="2"] <- "MEDIUM_THREAT"
 colnames(SimWideData)[colnames(SimWideData)=="3"] <- "HIGH_THREAT"
+# renaming the simulation column names 
 ```
 
-
+# calculating negative perception of use of force composite scores 
 ```{r}
 SimWideData$preComposite <- rowMeans(
-  dplyr::select(SimWideData, PRE_TOOQUICK,
-         PRE_TIMETHINKING, PRE_TRIGGERHAPPY)
-)
+  dplyr::select(SimWideData, PRE_TOOQUICK, PRE_TIMETHINKING, PRE_TRIGGERHAPPY))
 
 SimWideData$postComposite <- rowMeans(
-  dplyr::select(SimWideData, POST_TOOQUICK,
-         POST_TIMETHINKING, POST_TRIGGERHAPPY))
+  dplyr::select(SimWideData, POST_TOOQUICK, POST_TIMETHINKING, POST_TRIGGERHAPPY))
 
 SimWideData$changeScore<- SimWideData$postComposite - SimWideData$preComposite
 ```
 
-
+# running the paired t-test
 ```{r}
 colnames(civPreSim)
 colnames(civPostSim)
 mean(SimWideData$changeScore)
 t.test(SimWideData$postComposite, SimWideData$preComposite, paired = TRUE)
+
+# t = -6.9555, df = 102, p-value = 3.44e-10
+# 95 percent confidence interval: -0.4491857 -0.2498434
+# mean difference: -0.3495146
+# statistically significant difference in pre vs. post negative attitudes towars police use of force! 
+```
+Civilians' negative attitudes went DOWN (became more positive) 0.35 points on average. 
+
+# Q3
+```{r}
+mean(SimWideData$MPQ_AGGRESSION)
+mean(SimWideData$MPQ_ALIENATION)
+mean(ForceDat$MAX_TACTIC_USED)
 ```
 
 
