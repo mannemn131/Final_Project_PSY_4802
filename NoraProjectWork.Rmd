@@ -153,4 +153,40 @@ mean(SimWideData$MPQ_ALIENATION)
 mean(ForceDat$MAX_TACTIC_USED)
 ```
 
+# graphics for the relationships between aggression scores and the maximum force tactic used during each simulation, which differed by level of threat 
+```{r}
+highestforce <- SimWideData[11:13]
+
+# aggression and low threat scenario: 
+ggplot(SimWideData, aes(MPQ_AGGRESSION, LOW_THREAT))+geom_point()+
+  geom_smooth(method = "lm", se = FALSE)
+
+# aggression and medium threat scenario: 
+ggplot(SimWideData, aes(MPQ_AGGRESSION, MEDIUM_THREAT))+geom_point()+
+  geom_smooth(method = "lm", se = FALSE)
+
+# aggression and high threat scenario:
+ggplot(SimWideData, aes(HIGH_THREAT, MPQ_AGGRESSION))+geom_point()+
+  geom_smooth(method = "lm", se = FALSE)
+# maybe not predictive, but there does seem to be some sort of relationship
+cor(x = SimWideData$HIGH_THREAT, y =  SimWideData$MPQ_AGGRESSION, method = "pearson") #0.13
+```
+
+# doing the same for alienation
+```{r}
+# plot for whole sample:
+ggplot(ForceDat, aes(MPQ_AGGRESSION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+# plot for law enforcement only: 
+ggplot(LE_only, aes(MPQ_AGGRESSION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+#plot for civilians only: 
+ggplot(CivilianDat, aes(MPQ_AGGRESSION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+```
+
+
 
