@@ -54,7 +54,7 @@ ggplot(KMS, aes(numeric_severity, alienation))+geom_point()+geom_smooth(method =
 ```
 
 
-# Q2: How do scores of aggression and alienation interact with civilians' change in perception of officers before and after completing a simulated threatening scenario?
+# Q2: How do scores of civilians' opinions on officers' use pf force change before and after completing a simulated threatening scenario?
 ```{r}
 shapingWide <- SimWideData
 shapingWide$PRE_SIM_MEANS <- rowMeans(dplyr::select(SimWideData, PRE_TOOQUICK, PRE_TRIGGERHAPPY, PRE_TIMETHINKING), na.rm = TRUE)
@@ -64,5 +64,84 @@ shapingWide$SIM_MEAN_CHANGE <- shapingWide$POST_SIM_MEANS - shapingWide$PRE_SIM_
 
 t.test(shapingWide$PRE_SIM_MEANS, shapingWide$POST_SIM_MEANS, paired = TRUE)
 t.test(shapingWide$POST_SIM_MEANS, shapingWide$PRE_SIM_MEANS, paired = TRUE)
+#results showed a significant interaction in civilians having less negative opinions aobut officer's use of force after completing the simulations.
 ```
+
+# Q3 Can scores of aggression/alienation predict the highest level of force used in the simulation for the whole population, and is there a difference between officers’ and civilians’ highest level of force.
+**important to note: the simulations were coded as "1", "2", and "3" with each numeral corresponding to a specific scenario—to simplify analyses for us, we renamed them as "low threat", "medium threat", and "high threat" according to the codebook. Information about the control event was not provided in the data.**
+```{r}
+colnames(SimWideData)[colnames(SimWideData)=="1"] <- "LOW_THREAT"
+colnames(SimWideData)[colnames(SimWideData)=="2"] <- "MEDIUM_THREAT"
+colnames(SimWideData)[colnames(SimWideData)=="3"] <- "HIGH_THREAT"
+```
+
+```{r}
+ggplot(Project_Data, aes(MPQ_ALIENATION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+ggplot(LE_only, aes(MPQ_ALIENATION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+ggplot(C_only, aes(MPQ_ALIENATION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+
+
+ggplot(Project_Data, aes(MPQ_AGGRESSION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+ggplot(LE_only, aes(MPQ_AGGRESSION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+ggplot(C_only, aes(MPQ_AGGRESSION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))
+
+#we had to iclude an upper limit because the data range was going off the charts and showing levels that didn't exist in the original data.
+```
+
+```{r}
+SimWideData |> subset(SAMPLE==1) -> LESimWide
+SimWideData |> subset(SAMPLE==0) -> CSimWide
+
+lm(MAX_TACTIC_USED~MPQ_ALIENATION, data = LE_only)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+ #     2.046314        0.005837 
+lm(LOW_THREAT~MPQ_ALIENATION, data = LESimWide)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#      1.666863       -0.003519  
+lm(MEDIUM_THREAT~MPQ_ALIENATION, data = LESimWide)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#     2.4063956      -0.0003041
+lm(HIGH_THREAT~MPQ_ALIENATION, data = LESimWide)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#      2.06568         0.02133 
+
+
+lm(MAX_TACTIC_USED~MPQ_ALIENATION, data = C_only)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#      1.505665       -0.001462  
+lm(LOW_THREAT~MPQ_ALIENATION, data = CSimWide)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#       0.72706         0.00889  
+lm(MEDIUM_THREAT~MPQ_ALIENATION, data = CSimWide)
+#oefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#       3.15179        -0.01276 
+lm(HIGH_THREAT~MPQ_ALIENATION, data = CSimWide)
+#Coefficients:
+#   (Intercept)  MPQ_ALIENATION  
+#      0.638145       -0.000515 
+
+plot(lm(MEDIUM_THREAT~MPQ_ALIENATION, data = CSimWide))
+ggplot(CSimWide, aes(MPQ_ALIENATION, MEDIUM_THREAT))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE)
+```
+
 
