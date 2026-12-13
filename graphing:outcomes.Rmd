@@ -18,3 +18,9 @@ install.packages("hexbin")
 library(hexbin)
 ```
 
+# plotting change in attitudes
+```{r}
+ggplot(SimWideData, aes(preComposite)) + geom_histogram(bins = 10)+ labs(x= "Negative Attitude Composite Score", y= "# of Responses", title = "Negative Attitudes Towards UOF Pre-Simulation")+ theme_apa()
+
+ggplot(SimWideData, aes(postComposite))+ geom_histogram(bins = 10)+ labs(x= "Negative Attitude Composite Score", y= "# of Responses", title = "Negative Attitudes Towards UOF Post-Simulation")+ theme_apa()
+```
