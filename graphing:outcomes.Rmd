@@ -1,0 +1,20 @@
+---
+title: "graphing/outcomes"
+author: "Nikitha Mannem"
+date: "2026-12-13"
+output: html_document
+---
+# Q2 graphing (t.test)
+```{r}
+install.packages("ggpubr")
+library(ggpubr)
+
+ggplot(shapingWide, aes(PRE_SIM_MEANS, POST_SIM_MEANS))+
+  geom_hex()+stat_compare_means(method = "t.test")
+```
+
+```{r}
+install.packages("hexbin")
+library(hexbin)
+```
+
