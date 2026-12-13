@@ -1,0 +1,68 @@
+---
+title: "clean coding file"
+author: "Nikitha Mannem"
+date: "2026-12-13"
+output: html_document
+---
+
+# Initial set-up (discluding opening the library packages) and other major changes
+```{r}
+Project_Data <- read_sav("study data and documents/4802_Project_Data.sav")
+```
+
+```{r}
+LE_only <- Project_Data |> subset(N_FORCE_BY_YOU>= 0) #subset of data containing only Law Enforcement officer participants
+C_only <- Project_Data |> subset(PRE_HIT>= 0) #subset of data containing only civilian participants
+```
+
+```{r}
+SimWideData <- pivot_wider(Project_Data, id_cols = c("ID", "SAMPLE", "MPQ_AGGRESSION", "MPQ_ALIENATION", "PRE_TOOQUICK", "PRE_TIMETHINKING", "PRE_TRIGGERHAPPY", "POST_TOOQUICK", "POST_TIMETHINKING", "POST_TRIGGERHAPPY"), names_from = "SCENARIO", values_from = "MAX_TACTIC_USED")
+#did this a while into initial data cleaning, but this is my method for conversting the data table into long format
+```
+
+
+# Q1: How do normalized scores of aggression and alienation relate to whether or not an officer having the capability to use lethal force?
+```{r}
+LE_non <- LE_only |> subset(N_FORCE_BY_YOU==1) #subset of officers who reported never using lethal force
+LE_lethal <- LE_only |> subset(N_FORCE_BY_YOU>1) #subset of officers who reported using lethal force at least once in their career
+LEM_alien <- mean(LE_only$MPQ_ALIENATION) #51.85188
+LEM_agg <- mean(LE_only$MPQ_AGGRESSION) #46.1562
+
+Q1_model_lethal <- lm(N_FORCE_BY_YOU ~ MPQ_AGGRESSION, data = LE_lethal)
+summary(Q1_model_lethal) #p-value: 0.7825
+Q1_model_lethal2 <- lm(N_FORCE_BY_YOU ~ MPQ_ALIENATION, data = LE_lethal)
+summary(Q1_model_lethal2) #p-value: 0.04731
+```
+**between runing data for different questions, I reshaped the original Project_Data into wide format**
+```{r}
+LEshaping <- LE_only[58]
+LEshaping$ID <- LE_only$ID
+shapeAGAIN<- LEshaping |> mutate(SEVERITY = case_when(N_FORCE_BY_YOU==1 ~ "lethal", N_FORCE_BY_YOU >=2 ~ "non-lethal"))
+
+KMS <- reshape(shapeAGAIN, idvar = c("ID", "SEVERITY", "aggression", "alienation", "closeness"), timevar = "N_FORCE_BY_YOU", direction = "wide")
+KMS$numeric_severity <-ifelse(KMS$SEVERITY=="non-lethal", 0,
+       ifelse(KMS$SEVERITY == "lethal", 1, NA))
+#creating new data sets to have only the specific factors we wanted to emasure in order to finish analyses/run predictive models
+```
+
+```{r}
+ggplot(KMS, aes(aggression, numeric_severity))+geom_point()+geom_smooth(method = "lm", se = FALSE)
+ggplot(KMS, aes(alienation, numeric_severity))+geom_point()+geom_smooth(method = "lm", se = FALSE)
+ggplot(KMS, aes(numeric_severity, alienation))+geom_point()+geom_smooth(method = "lm", se = FALSE)
+
+#not good predictors of use of force; replicates the study's findings
+```
+
+
+# Q2: How do scores of aggression and alienation interact with civilians' change in perception of officers before and after completing a simulated threatening scenario?
+```{r}
+shapingWide <- SimWideData
+shapingWide$PRE_SIM_MEANS <- rowMeans(dplyr::select(SimWideData, PRE_TOOQUICK, PRE_TRIGGERHAPPY, PRE_TIMETHINKING), na.rm = TRUE)
+shapingWide$POST_SIM_MEANS <- rowMeans(dplyr::select(SimWideData, POST_TOOQUICK, POST_TRIGGERHAPPY, POST_TIMETHINKING), na.rm = TRUE)
+
+shapingWide$SIM_MEAN_CHANGE <- shapingWide$POST_SIM_MEANS - shapingWide$PRE_SIM_MEANS
+
+t.test(shapingWide$PRE_SIM_MEANS, shapingWide$POST_SIM_MEANS, paired = TRUE)
+t.test(shapingWide$POST_SIM_MEANS, shapingWide$PRE_SIM_MEANS, paired = TRUE)
+```
+
