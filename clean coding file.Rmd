@@ -37,7 +37,11 @@ summary(Q1_model_lethal2) #p-value: 0.04731
 ```{r}
 LEshaping <- LE_only[58]
 LEshaping$ID <- LE_only$ID
-shapeAGAIN<- LEshaping |> mutate(SEVERITY = case_when(N_FORCE_BY_YOU==1 ~ "lethal", N_FORCE_BY_YOU >=2 ~ "non-lethal"))
+shapeAGAIN<- LEshaping |> mutate(SEVERITY = case_when(N_FORCE_BY_YOU==1 ~ "non-lethal", N_FORCE_BY_YOU >=2 ~ "lethal"))
+
+shapeAGAIN$aggression <- LE_only$MPQ_AGGRESSION
+shapeAGAIN$alienation <- LE_only$MPQ_ALIENATION
+shapeAGAIN$closeness <- LE_only$MPQ_SOCIAL_CLOSENESS
 
 KMS <- reshape(shapeAGAIN, idvar = c("ID", "SEVERITY", "aggression", "alienation", "closeness"), timevar = "N_FORCE_BY_YOU", direction = "wide")
 KMS$numeric_severity <-ifelse(KMS$SEVERITY=="non-lethal", 0,

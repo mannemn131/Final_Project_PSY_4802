@@ -16,18 +16,87 @@ ggplot(shapingWide, aes(PRE_SIM_MEANS, POST_SIM_MEANS))+
 ```{r}
 install.packages("hexbin")
 library(hexbin)
+#Idk what the hell I just did
 ```
 
-# plotting change in attitudes
+
+
 ```{r}
-ggplot(SimWideData, aes(preComposite)) + geom_histogram(bins = 10)+ labs(x= "Negative Attitude Composite Score", y= "# of Responses", title = "Negative Attitudes Towards UOF Pre-Simulation")+ theme_apa()
+ggplot(KMS, aes(aggression, numeric_severity))+geom_point(alpha = 0.5)+
+  geom_smooth(method = "glm", se = TRUE, color = "#c87929")+theme(plot.background = element_rect(fill = "#f9fdffff"), panel.background = element_rect(fill = "#f9fdffff", color = "darkblue"))+
+  theme(axis.text = element_text(color = "darkblue"), text = element_text(color = "#0b5394"), plot.title = element_text(size = 15), axis.text.y = element_text(`labels<-`(c("0", "1"))))+
+  labs(x = "Normalized Agression Scores", y = "Use of Lethal Force", title = "Predictive Model for Officer's Past Use of Lethal Force and Aggression Scores")
 
-ggplot(SimWideData, aes(postComposite))+ geom_histogram(bins = 10)+ labs(x= "Negative Attitude Composite Score", y= "# of Responses", title = "Negative Attitudes Towards UOF Post-Simulation")+ theme_apa()
+ggplot(KMS, aes(alienation, numeric_severity))+geom_point(alpha = 0.5)+
+  geom_smooth(method = "glm", se = TRUE)
 ```
 
 
-# logistic regression for Q1
 
-ggplot(OfficerDat, aes(x = MPQ_AGGRESSION, y = LethalForce))+ geom_point(alpha = 0.5) + geom_smooth(method = "glm", method.args = list(family = "binomial"), se = TRUE)
 
-ggplot(OfficerDat, aes(x = MPQ_ALIENATION, y = LethalForce))+ geom_point(alpha = 0.5) + geom_smooth(method = "glm", method.args = list(family = "binomial"), se = TRUE)
+```{r}
+ggplot(shapingWide, aes(PRE_SIM_MEANS))+geom_histogram(bins = 10, fill = "#0b5394")+
+  labs(x = "Negative Attitude Composite Score", y= "Number of Responses", title = "Negative Attitudes Towards UOF Pre-Simulation")+theme(plot.background = element_rect(fill = "#f9fdffff"), panel.background = element_rect(fill = "#f9fdffff", color = "darkblue"))+
+  theme(axis.text = element_text(color = "darkblue"), text = element_text(color = "#0b5394"), plot.title = element_text(size = 20))
+
+
+ggplot(shapingWide, aes(POST_SIM_MEANS))+geom_histogram(bins = 10, fill = "#0b5394")+
+  labs(x = "Negative Attitude Composite Score", y= "Number of Responses", title = "Negative Attitudes Towards UOF Post-Simulation")+theme(plot.background = element_rect(fill = "#f9fdffff"), panel.background = element_rect(fill = "#f9fdffff", color = "darkblue"))+
+  theme(axis.text = element_text(color = "darkblue"), text = element_text(color = "#0b5394"), plot.title = element_text(size = 20))
+```
+
+
+
+
+```{r}
+ggplot(Project_Data, aes(MPQ_ALIENATION, MAX_TACTIC_USED))+geom_point(shape = )+
+  geom_smooth(method = "lm", se = TRUE, color = "#073f72")+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))+
+  labs(x = NULL, y = NULL, title = NULL)+
+  theme(plot.background = element_rect(fill = "#f9fdffff"), panel.background = element_rect(fill = "#f9fdffff", color = "darkblue"))+
+  theme(axis.text = element_text(color = "darkblue"), text = element_text(color = "#0b5394"), plot.title = element_text(size = 10))
+
+
+ggplot(LE_only, aes(MPQ_ALIENATION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE, color = "#073f72")+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))+
+   labs(x = NULL, y = NULL, title = NULL)+
+  theme(plot.background = element_rect(fill = "#f9fdffff"), panel.background = element_rect(fill = "#f9fdffff", color = "darkblue"))+
+  theme(axis.text = element_text(color = "darkblue"), text = element_text(color = "#0b5394"), plot.title = element_text(size = 10))
+
+
+ggplot(C_only, aes(MPQ_ALIENATION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE, color = "#073f72")+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))+
+  labs(x = NULL, y = NULL, title = NULL)+
+  theme(plot.background = element_rect(fill = "#f9fdffff"), panel.background = element_rect(fill = "#f9fdffff", color = "darkblue"))+
+  theme(axis.text = element_text(color = "darkblue"), text = element_text(color = "#0b5394"))
+```
+
+```{r}
+ggplot(Project_Data, aes(MPQ_AGGRESSION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE, color = "#073f72")+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))+
+  labs(x = NULL, y = NULL, title = NULL)+
+  theme(plot.background = element_rect(fill = "#f9fdffff"), panel.background = element_rect(fill = "#f9fdffff", color = "darkblue"))+
+  theme(axis.text = element_text(color = "darkblue"), text = element_text(color = "#0b5394"))
+
+
+ggplot(LE_only, aes(MPQ_AGGRESSION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE, color = "#073f72")+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))+
+  labs(x = NULL, y = NULL, title = NULL)+
+  theme(plot.background = element_rect(fill = "#f9fdffff"), panel.background = element_rect(fill = "#f9fdffff", color = "darkblue"))+
+  theme(axis.text = element_text(color = "darkblue"), text = element_text(color = "#0b5394"))
+
+
+ggplot(C_only, aes(MPQ_AGGRESSION, MAX_TACTIC_USED))+geom_point()+
+  geom_smooth(method = "lm", se = TRUE, color = "#073f72")+facet_wrap(~ SCENARIO)+
+  coord_cartesian(ylim = c(NA, 4))+
+  labs(x = NULL, y = NULL, title = NULL)+
+  theme(plot.background = element_rect(fill = "#f9fdffff"), panel.background = element_rect(fill = "#f9fdffff", color = "darkblue"))+
+  theme(axis.text = element_text(color = "darkblue"), text = element_text(color = "#0b5394"))
+```
+
+
+
