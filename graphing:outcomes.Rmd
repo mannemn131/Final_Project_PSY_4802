@@ -24,3 +24,10 @@ ggplot(SimWideData, aes(preComposite)) + geom_histogram(bins = 10)+ labs(x= "Neg
 
 ggplot(SimWideData, aes(postComposite))+ geom_histogram(bins = 10)+ labs(x= "Negative Attitude Composite Score", y= "# of Responses", title = "Negative Attitudes Towards UOF Post-Simulation")+ theme_apa()
 ```
+
+
+# logistic regression for Q1
+
+ggplot(OfficerDat, aes(x = MPQ_AGGRESSION, y = LethalForce))+ geom_point(alpha = 0.5) + geom_smooth(method = "glm", method.args = list(family = "binomial"), se = TRUE)
+
+ggplot(OfficerDat, aes(x = MPQ_ALIENATION, y = LethalForce))+ geom_point(alpha = 0.5) + geom_smooth(method = "glm", method.args = list(family = "binomial"), se = TRUE)
